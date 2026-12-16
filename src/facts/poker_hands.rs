@@ -3,16 +3,16 @@ use crate::facts::poker_hands::PokerHand::{
     FourOfAKind, FullHouse, Pair, Straight, ThreeOfAKind, TwoPair,
 };
 use crate::util::UnorderedPair;
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 #[derive(Eq, Hash, PartialEq, Debug, Clone, Ord, PartialOrd)]
-enum PokerHand {
-    Pair { num: u32 },
+pub enum PokerHand {
+    Pair { val: u32 },
     TwoPair(UnorderedPair<u32>),
-    ThreeOfAKind { num: u32 },
+    ThreeOfAKind { val: u32 },
     Straight { v: Vec<u32> },
     FullHouse { two: u32, three: u32 },
-    FourOfAKind { num: u32 },
+    FourOfAKind { val: u32 },
 }
 
 impl RarityPoints for PokerHand {
@@ -27,23 +27,26 @@ impl RarityPoints for PokerHand {
         }
     }
 
-    fn flavor_text(&self) -> String {
+    fn flavor_text(&self, _: u32) -> String {
         match self {
-            Pair { .. } => "Pair".to_string(),
-            TwoPair { .. } => "Two Pair".to_string(),
-            ThreeOfAKind { .. } => "Three Of A Kind".to_string(),
-            Straight { .. } => "Straight".to_string(),
-            FullHouse { .. } => "Full House".to_string(),
-            FourOfAKind { .. } => "Four Of A Kind".to_string(),
+            Pair { val } => format!("Pair of {val}!"),
+            TwoPair(UnorderedPair(a, b)) => format!("Two pair of {a}s and {b}s!"),
+            ThreeOfAKind { val } => format!("Three of {val}!"),
+            Straight { v } => format!(
+                "Straight of {}!",
+                v.iter().map(|it| it.to_string()).collect::<String>()
+            ),
+            FullHouse { two, three } => format!("Full house of {two} and {three}!"),
+            FourOfAKind { val } => format!("Four of a kind {val}!"),
         }
     }
 
-    fn produce_rarities(num: u128) -> Vec<Self> {
+    fn produce_rarities(num: u32) -> Vec<Self> {
         get_all_poker_hands(num)
     }
 }
 
-fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
+fn get_all_poker_hands(num: u32) -> Vec<PokerHand> {
     let digit_list = num
         .to_string()
         .chars()
@@ -55,7 +58,7 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
 
     let mut straight_builder: VecDeque<u32> = VecDeque::new();
 
-    for (i, &digit) in digit_list.iter().enumerate() {
+    for &digit in digit_list.iter() {
         digit_count_map
             .entry(digit)
             .and_modify(|e| *e += 1)
@@ -87,8 +90,8 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
 
     for (&digit, count) in digit_count_map.iter() {
         let hand_to_add: Option<PokerHand> = match count {
-            4.. => Some(FourOfAKind { num: digit }),
-            3 => Some(ThreeOfAKind { num: digit }),
+            4.. => Some(FourOfAKind { val: digit }),
+            3 => Some(ThreeOfAKind { val: digit }),
             2 if hands
                 .iter()
                 .any(|it| matches!(it, TwoPair { .. } | Pair { .. })) =>
@@ -96,12 +99,12 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
                 hands
                     .extract_if(.., |it| matches!(it, TwoPair { .. } | Pair { .. }))
                     .find_map(|it| match it {
-                        Pair { num } => Some(TwoPair(UnorderedPair::new(num, digit))),
+                        Pair { val: num } => Some(TwoPair(UnorderedPair::new(num, digit))),
                         TwoPair(pair) => Some(TwoPair(pair)),
                         _ => None,
                     })
             }
-            2 => Some(Pair { num: digit }),
+            2 => Some(Pair { val: digit }),
             _ => None,
         };
         if let Some(hand_to_add) = hand_to_add {
@@ -112,11 +115,11 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
     let full_house_found = hands
         .iter()
         .find_map(|it| match it {
-            ThreeOfAKind { num } => Some((it.clone(), *num)),
+            ThreeOfAKind { val: num } => Some((it.clone(), *num)),
             _ => None,
         })
         .zip(hands.iter().find_map(|it| match it {
-            Pair { num } => Some((it.clone(), *num)),
+            Pair { val: num } => Some((it.clone(), *num)),
             _ => None,
         }));
 
@@ -137,7 +140,7 @@ mod tests {
     use super::*;
 
     /// Compares returned hands regardless of Vec ordering and prints the failing input.
-    fn assert_hands(num: u128, mut expected: Vec<PokerHand>) {
+    fn assert_hands(num: u32, mut expected: Vec<PokerHand>) {
         let mut actual = get_all_poker_hands(num);
         actual.sort();
         expected.sort();
@@ -155,9 +158,9 @@ mod tests {
 
     #[test]
     fn test_pair() {
-        assert_hands(11, vec![Pair { num: 1 }]);
-        assert_hands(100, vec![Pair { num: 0 }]); // Pair of zeros
-        assert_hands(12341, vec![Pair { num: 1 }]);
+        assert_hands(11, vec![Pair { val: 1 }]);
+        assert_hands(100, vec![Pair { val: 0 }]); // Pair of zeros
+        assert_hands(12341, vec![Pair { val: 1 }]);
     }
 
     #[test]
@@ -170,9 +173,9 @@ mod tests {
 
     #[test]
     fn test_three_of_a_kind() {
-        assert_hands(777, vec![ThreeOfAKind { num: 7 }]);
-        assert_hands(172737, vec![ThreeOfAKind { num: 7 }]);
-        assert_hands(10002, vec![ThreeOfAKind { num: 0 }]);
+        assert_hands(777, vec![ThreeOfAKind { val: 7 }]);
+        assert_hands(172737, vec![ThreeOfAKind { val: 7 }]);
+        assert_hands(10002, vec![ThreeOfAKind { val: 0 }]);
     }
 
     #[test]
@@ -206,9 +209,9 @@ mod tests {
 
     #[test]
     fn test_four_of_a_kind() {
-        assert_hands(4444, vec![FourOfAKind { num: 4 }]);
-        assert_hands(199992, vec![FourOfAKind { num: 9 }]);
-        assert_hands(55555, vec![FourOfAKind { num: 5 }]); // 5 of a kind falls back to FourOfAKind
+        assert_hands(4444, vec![FourOfAKind { val: 4 }]);
+        assert_hands(199992, vec![FourOfAKind { val: 9 }]);
+        assert_hands(55555, vec![FourOfAKind { val: 5 }]); // 5 of a kind falls back to FourOfAKind
     }
 
     #[test]
@@ -217,7 +220,7 @@ mod tests {
         assert_hands(
             112345,
             vec![
-                Pair { num: 1 },
+                Pair { val: 1 },
                 Straight {
                     v: vec![1, 2, 3, 4, 5],
                 },
@@ -247,6 +250,6 @@ mod tests {
         );
 
         // FourOfAKind (3333) + Pair (88) — or FullHouse if 3333 + 88 also triggers FullHouse
-        assert_hands(333388, vec![Pair { num: 8 }, FourOfAKind { num: 3 }]);
+        assert_hands(333388, vec![Pair { val: 8 }, FourOfAKind { val: 3 }]);
     }
 }
