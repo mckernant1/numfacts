@@ -2,42 +2,44 @@ use crate::facts::RarityPoints;
 use crate::facts::poker_hands::PokerHand::{
     FourOfAKind, FullHouse, Pair, Straight, ThreeOfAKind, TwoPair,
 };
-use enum_map::{Enum, EnumMap, enum_map};
-use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use crate::util::UnorderedPair;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 
-#[derive(Eq, Hash, PartialEq, Debug, Clone, Ord, PartialOrd, Enum)]
+#[derive(Eq, Hash, PartialEq, Debug, Clone, Ord, PartialOrd)]
 enum PokerHand {
-    Pair,
-    TwoPair,
-    ThreeOfAKind,
-    Straight,
-    FullHouse,
-    FourOfAKind,
+    Pair { num: u32 },
+    TwoPair(UnorderedPair<u32>),
+    ThreeOfAKind { num: u32 },
+    Straight { v: Vec<u32> },
+    FullHouse { two: u32, three: u32 },
+    FourOfAKind { num: u32 },
 }
 
 impl RarityPoints for PokerHand {
-    fn rarity_map() -> EnumMap<Self, u32> {
-        enum_map! {
-            Pair => 10,
-            TwoPair => 25,
-            ThreeOfAKind => 50,
-            Straight => 100,
-            FullHouse => 250,
-            FourOfAKind => 500,
+    fn rarity_points(&self) -> u32 {
+        match self {
+            Pair { .. } => 10,
+            TwoPair { .. } => 25,
+            ThreeOfAKind { .. } => 50,
+            Straight { .. } => 100,
+            FullHouse { .. } => 250,
+            FourOfAKind { .. } => 500,
         }
     }
-}
 
-impl Into<String> for PokerHand {
-    fn into(self) -> String {
+    fn flavor_text(&self) -> String {
         match self {
-            Pair => "Pair".to_string(),
-            TwoPair => "Two Pair".to_string(),
-            ThreeOfAKind => "Three Of A Kind".to_string(),
-            Straight => "Straight".to_string(),
-            FullHouse => "Full House".to_string(),
-            FourOfAKind => "Four Of A Kind".to_string(),
+            Pair { .. } => "Pair".to_string(),
+            TwoPair { .. } => "Two Pair".to_string(),
+            ThreeOfAKind { .. } => "Three Of A Kind".to_string(),
+            Straight { .. } => "Straight".to_string(),
+            FullHouse { .. } => "Full House".to_string(),
+            FourOfAKind { .. } => "Four Of A Kind".to_string(),
         }
+    }
+
+    fn produce_rarities(num: u128) -> Vec<Self> {
+        get_all_poker_hands(num)
     }
 }
 
@@ -48,8 +50,8 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
         .filter_map(|c| c.to_digit(10))
         .collect::<Vec<u32>>();
 
-    let mut digit_count_map: HashMap<u32, u64> = HashMap::new();
-    let mut hands: HashSet<PokerHand> = HashSet::new();
+    let mut digit_count_map: BTreeMap<u32, u64> = BTreeMap::new();
+    let mut hands: BTreeSet<PokerHand> = BTreeSet::new();
 
     let mut straight_builder: VecDeque<u32> = VecDeque::new();
 
@@ -59,9 +61,13 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
             .and_modify(|e| *e += 1)
             .or_insert(1);
 
+        let mut descending = true;
+
         if digit != 0 && straight_builder.front() == Some(&(digit - 1)) {
+            descending = false;
             straight_builder.push_front(digit);
         } else if straight_builder.back() == Some(&(digit + 1)) {
+            descending = true;
             straight_builder.push_back(digit);
         } else {
             straight_builder.clear();
@@ -69,19 +75,33 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
         }
 
         if straight_builder.len() == 5 {
-            hands.insert(Straight);
+            hands.insert(Straight {
+                v: if descending {
+                    straight_builder.iter().cloned().collect()
+                } else {
+                    straight_builder.iter().cloned().rev().collect()
+                },
+            });
         }
     }
 
-    for (digit, count) in digit_count_map.iter() {
+    for (&digit, count) in digit_count_map.iter() {
         let hand_to_add: Option<PokerHand> = match count {
-            4.. => Some(FourOfAKind),
-            3 => Some(ThreeOfAKind),
-            2 if hands.contains(&Pair) || hands.contains(&TwoPair) => {
-                hands.remove(&Pair);
-                Some(TwoPair)
-            },
-            2 => Some(Pair),
+            4.. => Some(FourOfAKind { num: digit }),
+            3 => Some(ThreeOfAKind { num: digit }),
+            2 if hands
+                .iter()
+                .any(|it| matches!(it, TwoPair { .. } | Pair { .. })) =>
+            {
+                hands
+                    .extract_if(.., |it| matches!(it, TwoPair { .. } | Pair { .. }))
+                    .find_map(|it| match it {
+                        Pair { num } => Some(TwoPair(UnorderedPair::new(num, digit))),
+                        TwoPair(pair) => Some(TwoPair(pair)),
+                        _ => None,
+                    })
+            }
+            2 => Some(Pair { num: digit }),
             _ => None,
         };
         if let Some(hand_to_add) = hand_to_add {
@@ -89,20 +109,32 @@ fn get_all_poker_hands(num: u128) -> Vec<PokerHand> {
         }
     }
 
-    if hands.contains(&Pair) && hands.contains(&ThreeOfAKind) {
-        hands.insert(FullHouse);
-        hands.remove(&Pair);
-        hands.remove(&ThreeOfAKind);
+    let full_house_found = hands
+        .iter()
+        .find_map(|it| match it {
+            ThreeOfAKind { num } => Some((it.clone(), *num)),
+            _ => None,
+        })
+        .zip(hands.iter().find_map(|it| match it {
+            Pair { num } => Some((it.clone(), *num)),
+            _ => None,
+        }));
+
+    if let Some(((three, three_digit), (pair, pair_digit))) = full_house_found {
+        hands.remove(&three);
+        hands.remove(&pair);
+        hands.insert(FullHouse {
+            three: three_digit,
+            two: pair_digit,
+        });
     }
 
     hands.into_iter().collect()
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
 
     /// Compares returned hands regardless of Vec ordering and prints the failing input.
     fn assert_hands(num: u128, mut expected: Vec<PokerHand>) {
@@ -123,60 +155,98 @@ mod tests {
 
     #[test]
     fn test_pair() {
-        assert_hands(11, vec![Pair]);
-        assert_hands(100, vec![Pair]); // Pair of zeros
-        assert_hands(12341, vec![Pair]);
+        assert_hands(11, vec![Pair { num: 1 }]);
+        assert_hands(100, vec![Pair { num: 0 }]); // Pair of zeros
+        assert_hands(12341, vec![Pair { num: 1 }]);
     }
 
     #[test]
     fn test_two_pair() {
-        assert_hands(1122, vec![TwoPair]);
-        assert_hands(12129, vec![TwoPair]);
-        assert_hands(123132, vec![TwoPair]);
-        assert_hands(90905, vec![TwoPair]); // Pairs of 9s and 0s
+        assert_hands(1122, vec![TwoPair(UnorderedPair::new(1, 2))]);
+        assert_hands(12129, vec![TwoPair(UnorderedPair::new(1, 2))]);
+        assert_hands(123132, vec![TwoPair(UnorderedPair::new(1, 2))]);
+        assert_hands(90905, vec![TwoPair(UnorderedPair::new(9, 0))]);
     }
 
     #[test]
     fn test_three_of_a_kind() {
-        assert_hands(777, vec![ThreeOfAKind]);
-        assert_hands(172737, vec![ThreeOfAKind]);
-        assert_hands(10002, vec![ThreeOfAKind]);
+        assert_hands(777, vec![ThreeOfAKind { num: 7 }]);
+        assert_hands(172737, vec![ThreeOfAKind { num: 7 }]);
+        assert_hands(10002, vec![ThreeOfAKind { num: 0 }]);
     }
 
     #[test]
     fn test_straight() {
-        assert_hands(12345, vec![Straight]); // Ascending
-        assert_hands(98765, vec![Straight]); // Descending
-        assert_hands(943210, vec![Straight]); // Contains 0-4 straight
+        assert_hands(
+            12345,
+            vec![Straight {
+                v: vec![1, 2, 3, 4, 5],
+            }],
+        ); // Ascending
+        assert_hands(
+            98765,
+            vec![Straight {
+                v: vec![9, 8, 7, 6, 5],
+            }],
+        ); // Descending
+        assert_hands(
+            943210,
+            vec![Straight {
+                v: vec![4, 3, 2, 1, 0],
+            }],
+        );
     }
 
     #[test]
     fn test_full_house() {
-        assert_hands(11122, vec![FullHouse]);
-        assert_hands(23232, vec![FullHouse]); // Interleaved 3-of-a-kind + pair
-        assert_hands(50505, vec![FullHouse]);
+        assert_hands(11122, vec![FullHouse { two: 2, three: 1 }]);
+        assert_hands(23232, vec![FullHouse { two: 3, three: 2 }]); // Interleaved 3-of-a-kind + pair
+        assert_hands(50505, vec![FullHouse { two: 0, three: 5 }]);
     }
 
     #[test]
     fn test_four_of_a_kind() {
-        assert_hands(4444, vec![FourOfAKind]);
-        assert_hands(199992, vec![FourOfAKind]);
-        assert_hands(55555, vec![FourOfAKind]); // 5 of a kind falls back to FourOfAKind
+        assert_hands(4444, vec![FourOfAKind { num: 4 }]);
+        assert_hands(199992, vec![FourOfAKind { num: 9 }]);
+        assert_hands(55555, vec![FourOfAKind { num: 5 }]); // 5 of a kind falls back to FourOfAKind
     }
 
     #[test]
     fn test_multiple_hands_combined() {
         // Straight (1-5) + Pair (two 1s)
-        assert_hands(112345, vec![Pair, Straight]);
+        assert_hands(
+            112345,
+            vec![
+                Pair { num: 1 },
+                Straight {
+                    v: vec![1, 2, 3, 4, 5],
+                },
+            ],
+        );
 
         // Straight (1-5) + TwoPair (11 + 22)
-        assert_hands(1123452, vec![TwoPair, Straight]);
+        assert_hands(
+            1123452,
+            vec![
+                TwoPair(UnorderedPair::new(1, 2)),
+                Straight {
+                    v: vec![1, 2, 3, 4, 5],
+                },
+            ],
+        );
 
         // Straight (1-5) + FullHouse (111 + 22)
-        assert_hands(11123452, vec![FullHouse, Straight]);
+        assert_hands(
+            11123452,
+            vec![
+                FullHouse { three: 1, two: 2 },
+                Straight {
+                    v: vec![1, 2, 3, 4, 5],
+                },
+            ],
+        );
 
         // FourOfAKind (3333) + Pair (88) — or FullHouse if 3333 + 88 also triggers FullHouse
-        assert_hands(333388, vec![Pair, FourOfAKind]);
+        assert_hands(333388, vec![Pair { num: 8 }, FourOfAKind { num: 3 }]);
     }
 }
-
