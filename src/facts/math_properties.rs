@@ -1,11 +1,12 @@
 use crate::facts::RarityPoints;
-use crate::facts::math_properties::MathProperties::{HarshadNumber, NthPower};
+use crate::facts::math_properties::MathProperties::{HarshadNumber, NthPower, Prime};
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash, Ord, PartialOrd)]
 pub enum MathProperties {
     NthPower { base: u32, n: u32 },
     HarshadNumber { sum: u32 },
+    Prime,
 }
 
 impl RarityPoints for MathProperties {
@@ -13,6 +14,7 @@ impl RarityPoints for MathProperties {
         match self {
             NthPower { n, .. } => n * 100,
             HarshadNumber { .. } => 100,
+            Prime => 500,
         }
     }
 
@@ -20,6 +22,7 @@ impl RarityPoints for MathProperties {
         match self {
             NthPower { base, n } => format!("Power {base}^{n} = {num}"),
             HarshadNumber { sum } => format!("Harshad Number {num} / {sum} = {}", num / sum),
+            Prime => format!("Prime Number: {num}"),
         }
     }
 
@@ -33,8 +36,32 @@ impl RarityPoints for MathProperties {
             rarities.push(harshad);
         }
 
+        if is_prime(num) {
+            rarities.push(Prime);
+        }
+
         rarities
     }
+}
+
+fn is_prime(num: u32) -> bool {
+    if num < 2 {
+        return false;
+    }
+
+    if num == 2 || num == 3 {
+        return true;
+    }
+
+    let limit = num.isqrt();
+
+    for i in 3..=limit {
+        if num % i == 0 {
+            return false;
+        }
+    }
+
+    true
 }
 
 fn get_harshad_number(num: u32) -> Option<MathProperties> {
@@ -60,12 +87,8 @@ fn get_nth_powers(num: u32) -> BTreeSet<MathProperties> {
 
     for base in 2..=num.isqrt() {
         for n in 2..=num.ilog(base) {
-            println!("Checking base: {base}, n: {n} = {:?}", base.checked_pow(n));
             if base.checked_pow(n) == Some(num) {
-                powers.insert(NthPower {
-                    base,
-                    n,
-                });
+                powers.insert(NthPower { base, n });
             }
         }
     }

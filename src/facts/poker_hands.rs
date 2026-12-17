@@ -29,9 +29,9 @@ impl RarityPoints for PokerHand {
 
     fn flavor_text(&self, _: u32) -> String {
         match self {
-            Pair { val } => format!("Pair of {val}!"),
+            Pair { val } => format!("Pair of {val}s!"),
             TwoPair(UnorderedPair(a, b)) => format!("Two pair of {a}s and {b}s!"),
-            ThreeOfAKind { val } => format!("Three of {val}!"),
+            ThreeOfAKind { val } => format!("Three of a kind {val}!"),
             Straight { v } => format!(
                 "Straight of {}!",
                 v.iter().map(|it| it.to_string()).collect::<String>()

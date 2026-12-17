@@ -6,4 +6,6 @@ edition = "2024"
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 color-eyre = "0.6.5"
+periodic-table-on-an-enum = "0.3.2"
+rand = "0.10.5"
 

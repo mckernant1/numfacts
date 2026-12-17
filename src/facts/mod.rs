@@ -1,6 +1,8 @@
+use crate::facts::chemistry::ChemistryProperties;
 use crate::facts::math_properties::MathProperties;
 use crate::facts::poker_hands::PokerHand;
 
+pub mod chemistry;
 pub mod math_properties;
 pub mod poker_hands;
 
@@ -8,22 +10,50 @@ trait RarityPoints: Sized {
     fn rarity_points(&self) -> u32;
     fn flavor_text(&self, num: u32) -> String;
 
+    fn get_full_text(&self, num: u32) -> String {
+        format!("{} - {}", self.rarity_points(), self.flavor_text(num))
+    }
+
     fn produce_rarities(num: u32) -> Vec<Self>;
 }
 
+pub enum NumberFact {
+    Chemistry(ChemistryProperties),
+    PokerHand(PokerHand),
+    MathProperties(MathProperties),
+}
+
+impl RarityPoints for NumberFact {
+    fn rarity_points(&self) -> u32 {
+        match self {
+            NumberFact::Chemistry(c) => c.rarity_points(),
+            NumberFact::PokerHand(p) => p.rarity_points(),
+            NumberFact::MathProperties(m) => m.rarity_points()
+        }
+    }
+
+    fn flavor_text(&self, num: u32) -> String {
+        match self {
+            Self::Chemistry(c) => c.flavor_text(num),
+            Self::PokerHand(p) => p.flavor_text(num),
+            Self::MathProperties(m) => m.flavor_text(num),
+        }
+    }
+
+    fn produce_rarities(num: u32) -> Vec<Self> {
+        let mut facts = vec![];
+        facts.extend(ChemistryProperties::produce_rarities(num).into_iter().map(Self::Chemistry));
+        facts.extend(PokerHand::produce_rarities(num).into_iter().map(Self::PokerHand));
+        facts.extend(MathProperties::produce_rarities(num).into_iter().map(Self::MathProperties));
+        facts
+    }
+}
+
 pub fn get_all_flavor_texts(num: u32) -> (Vec<String>, u32) {
-    let mut flavors = vec![];
-    let mut sum = 0;
+    let facts = NumberFact::produce_rarities(num);
 
-    for p in MathProperties::produce_rarities(num) {
-        flavors.push(p.flavor_text(num));
-        sum += p.rarity_points();
-    }
-
-    for p in PokerHand::produce_rarities(num) {
-        flavors.push(p.flavor_text(num));
-        sum += p.rarity_points();
-    }
+    let sum = facts.iter().map(|f| f.rarity_points()).sum();
+    let flavors = facts.into_iter().map(|f| f.get_full_text(num)).collect();
 
     (flavors, sum)
 }
