@@ -58,12 +58,10 @@ fn get_all_substrs_from_str(num_str: String) -> BTreeSet<String> {
 
     while l < r {
         let substr = num_str[l..r].to_string();
-        sub_elements.insert(substr.chars().nth(0).unwrap().to_string());
+        sub_elements.insert(substr.chars().next().unwrap().to_string());
         sub_elements.insert(substr);
 
-        if r == num_str.len() {
-            l += 1;
-        } else if r - l > 2 {
+        if r == num_str.len() || r - l > 2 {
             l += 1;
         } else {
             r += 1;
@@ -81,7 +79,7 @@ fn get_all_sub_number_elements(num: u32) -> BTreeSet<Element> {
     sub_elements
         .into_iter()
         .filter_map(|it| it.parse::<usize>().ok())
-        .filter_map(|it| Element::from_atomic_number(it))
+        .filter_map(Element::from_atomic_number)
         .collect()
 }
 

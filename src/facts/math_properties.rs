@@ -1,11 +1,12 @@
 use crate::facts::RarityPoints;
-use crate::facts::math_properties::MathProperties::{HarshadNumber, NthPower, Prime};
+use crate::facts::math_properties::MathProperties::{HarshadNumber, NthPower, Prime, PronicNumber};
 use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Hash, Ord, PartialOrd)]
 pub enum MathProperties {
     NthPower { base: u32, n: u32 },
     HarshadNumber { sum: u32 },
+    PronicNumber { a: u32, b: u32 },
     Prime,
 }
 
@@ -15,14 +16,16 @@ impl RarityPoints for MathProperties {
             NthPower { n, .. } => n * 100,
             HarshadNumber { .. } => 100,
             Prime => 500,
+            PronicNumber { a, b } => a+b*10
         }
     }
 
     fn flavor_text(&self, num: u32) -> String {
         match self {
-            NthPower { base, n } => format!("Power {base}^{n} = {num}"),
-            HarshadNumber { sum } => format!("Harshad Number {num} / {sum} = {}", num / sum),
+            NthPower { base, n } => format!("Power: {base}^{n} = {num}"),
+            HarshadNumber { sum } => format!("Harshad Number: {num} / {sum} = {}", num / sum),
             Prime => format!("Prime Number: {num}"),
+            PronicNumber { a, b } => format!("Pronic Number: {a} x {b} = {num}")
         }
     }
 
@@ -34,6 +37,10 @@ impl RarityPoints for MathProperties {
 
         if let Some(harshad) = get_harshad_number(num) {
             rarities.push(harshad);
+        }
+
+        if let Some(pronic) = get_pronic_number(num) {
+            rarities.push(pronic);
         }
 
         if is_prime(num) {
@@ -56,12 +63,24 @@ fn is_prime(num: u32) -> bool {
     let limit = num.isqrt();
 
     for i in 3..=limit {
-        if num % i == 0 {
+        if num.is_multiple_of(i) {
             return false;
         }
     }
 
     true
+}
+
+fn get_pronic_number(num: u32) -> Option<MathProperties> {
+
+
+    for i in 0..=num.isqrt() {
+        if i*(i+1) == num {
+            return Some(PronicNumber { a: i, b: i + 1 });
+        }
+    }
+
+    None
 }
 
 fn get_harshad_number(num: u32) -> Option<MathProperties> {

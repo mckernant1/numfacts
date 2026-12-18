@@ -10,6 +10,10 @@ pub struct Cli {
     /// Supply your own number to check
     #[arg(short, long)]
     number: Option<u32>,
+
+    /// Delay
+    #[arg(short, long, default_value_t = 500)]
+    delay_ms: u64,
 }
 
 fn main() -> Result<()> {
@@ -22,7 +26,7 @@ fn main() -> Result<()> {
 
     println!("Points - Flavor Text");
     for flavor in flavors {
-        sleep(Duration::from_millis(500));
+        sleep(Duration::from_millis(c.delay_ms));
         println!("{}", flavor);
     }
 
