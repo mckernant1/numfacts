@@ -436,7 +436,7 @@ dependencies = [
 
 [[package]]
 name = "numfacts"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "clap",
  "color-eyre",
