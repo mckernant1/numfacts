@@ -6,9 +6,13 @@ pub enum MemeNumbers {
     MeaningOfLife,
     SexNumber,
     SixSeven,
+    HellNumber,
+    Jackpot,
     ExactMeaningOfLife,
     ExactSexNumber,
     ExactSixSeven,
+    ExactHellNumber,
+    ExactJackpot,
 }
 
 impl RarityPoints for MemeNumbers {
@@ -20,6 +24,10 @@ impl RarityPoints for MemeNumbers {
             M::ExactMeaningOfLife => 420,
             M::ExactSexNumber => 690,
             M::ExactSixSeven => 670,
+            M::HellNumber => 50,
+            M::Jackpot => 50,
+            M::ExactHellNumber => 200,
+            M::ExactJackpot => 200
         }
     }
 
@@ -31,6 +39,10 @@ impl RarityPoints for MemeNumbers {
             M::ExactMeaningOfLife => "Exactly 42!".to_string(),
             M::ExactSexNumber => "Exactly 69!".to_string(),
             M::ExactSixSeven => "Exactly 67!".to_string(),
+            M::HellNumber => "Contains 666!".to_string(),
+            M::Jackpot => "Contains 777!".to_string(),
+            M::ExactHellNumber => "Exactly 666!".to_string(),
+            M::ExactJackpot => "Exactly 777!".to_string()
         }
     }
 
@@ -39,9 +51,13 @@ impl RarityPoints for MemeNumbers {
             "42" => vec![M::ExactMeaningOfLife],
             "69" => vec![M::ExactSexNumber],
             "67" => vec![M::ExactSixSeven],
+            "666" => vec![M::ExactHellNumber],
+            "777" => vec![M::ExactJackpot],
             s if s.contains("42") => vec![M::MeaningOfLife],
             s if s.contains("69") => vec![M::SexNumber],
             s if s.contains("67") => vec![M::SixSeven],
+            s if s.contains("777") => vec![M::Jackpot],
+            s if s.contains("666") => vec![M::HellNumber],
             _ => vec![],
         }
     }
