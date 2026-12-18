@@ -2,6 +2,9 @@
 name = "numfacts"
 version = "0.0.1"
 edition = "2024"
+description = "A tool to get fun facts about numbers!"
+license = "MIT"
+repository = "https://github.com/mckernant1/numfacts"
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
