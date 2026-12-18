@@ -1,1 +1,3 @@
 publish = false
+
+pre-release-hook = ["cargo", "clippy", "--all-targets", "--", "-D", "warnings"]

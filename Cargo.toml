@@ -5,6 +5,7 @@ edition = "2024"
 description = "A tool to get fun facts about numbers!"
 license = "MIT"
 repository = "https://github.com/mckernant1/numfacts"
+publish = false
 
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
@@ -14,4 +15,5 @@ itertools = "0.16.0"
 owo-colors = "4.4.2"
 periodic-table-on-an-enum = "0.3.2"
 rand = "0.10.5"
+indicatif = "0.18.6"
 
