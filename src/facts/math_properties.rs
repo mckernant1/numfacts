@@ -73,6 +73,7 @@ impl RarityPoints for MathProperties {
 }
 
 fn is_fibonacci(num: u32) -> bool {
+    let num = num as u128;
     let sq_check_1 = 5 * num.pow(2) + 4;
     let sq_check_2 = 5 * num.pow(2) - 4;
 
@@ -105,7 +106,7 @@ fn is_prime(num: u32) -> bool {
 
     let limit = num.isqrt();
 
-    for i in 3..=limit {
+    for i in 2..=limit {
         if num.is_multiple_of(i) {
             return false;
         }
