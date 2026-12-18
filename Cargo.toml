@@ -9,6 +9,7 @@ repository = "https://github.com/mckernant1/numfacts"
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
 color-eyre = "0.6.5"
+itertools = "0.16.0"
 periodic-table-on-an-enum = "0.3.2"
 rand = "0.10.5"
 

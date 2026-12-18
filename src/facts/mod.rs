@@ -2,11 +2,13 @@ use crate::facts::chemistry::ChemistryProperties;
 use crate::facts::math_properties::MathProperties;
 use crate::facts::meme_numbers::MemeNumbers;
 use crate::facts::poker_hands::PokerHand;
+use crate::facts::string_things::StringThings;
 
 pub mod chemistry;
 pub mod math_properties;
 pub mod poker_hands;
 pub mod meme_numbers;
+pub mod string_things;
 
 trait RarityPoints: Sized {
     fn rarity_points(&self) -> u32;
@@ -24,6 +26,7 @@ pub enum NumberFact {
     PokerHand(PokerHand),
     MathProperties(MathProperties),
     MemeNumbers(MemeNumbers),
+    StringThings(StringThings),
 }
 
 impl RarityPoints for NumberFact {
@@ -33,6 +36,7 @@ impl RarityPoints for NumberFact {
             NumberFact::PokerHand(p) => p.rarity_points(),
             NumberFact::MathProperties(m) => m.rarity_points(),
             NumberFact::MemeNumbers(m) => m.rarity_points(),
+            NumberFact::StringThings(s) => s.rarity_points(),
         }
     }
 
@@ -42,6 +46,7 @@ impl RarityPoints for NumberFact {
             Self::PokerHand(p) => p.flavor_text(num),
             Self::MathProperties(m) => m.flavor_text(num),
             Self::MemeNumbers(m) => m.flavor_text(num),
+            Self::StringThings(s) => s.flavor_text(num)
         }
     }
 
@@ -51,6 +56,7 @@ impl RarityPoints for NumberFact {
         facts.extend(PokerHand::produce_rarities(num).into_iter().map(Self::PokerHand));
         facts.extend(MathProperties::produce_rarities(num).into_iter().map(Self::MathProperties));
         facts.extend(MemeNumbers::produce_rarities(num).into_iter().map(Self::MemeNumbers));
+        facts.extend(StringThings::produce_rarities(num).into_iter().map(Self::StringThings));
         facts
     }
 }

@@ -1,6 +1,7 @@
 use crate::facts::RarityPoints;
 use periodic_table_on_an_enum::Element;
 use std::collections::BTreeSet;
+use crate::facts::chemistry::ChemistryProperties as C;
 
 #[derive(Debug, Clone, Eq, PartialEq, Hash, Ord, PartialOrd)]
 pub enum ChemistryProperties {
@@ -11,20 +12,20 @@ pub enum ChemistryProperties {
 impl RarityPoints for ChemistryProperties {
     fn rarity_points(&self) -> u32 {
         match self {
-            ChemistryProperties::EqualsElement { element } => {
+            C::EqualsElement { element } => {
                 100 * element.get_atomic_number() as u32
             }
 
-            ChemistryProperties::ContainsElement { element } => element.get_atomic_number() as u32,
+            C::ContainsElement { element } => element.get_atomic_number() as u32,
         }
     }
 
     fn flavor_text(&self, num: u32) -> String {
         match self {
-            ChemistryProperties::EqualsElement { element } => {
+            C::EqualsElement { element } => {
                 format!("Number Equals Element: {} {num}", element.get_name())
             }
-            ChemistryProperties::ContainsElement { element } => format!(
+            C::ContainsElement { element } => format!(
                 "Number Contains Element: {} {}",
                 element.get_atomic_number(),
                 element.get_name()
@@ -38,12 +39,12 @@ impl RarityPoints for ChemistryProperties {
         let mut contained_elements = get_all_sub_number_elements(num);
 
         if let Some(e) = Element::from_atomic_number(num as usize) {
-            results.push(ChemistryProperties::EqualsElement { element: e });
+            results.push(C::EqualsElement { element: e });
             contained_elements.remove(&e);
         }
 
         for element in contained_elements {
-            results.push(ChemistryProperties::ContainsElement { element });
+            results.push(C::ContainsElement { element });
         }
 
         results.sort_by_key(|it| it.rarity_points());
