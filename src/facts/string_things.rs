@@ -7,6 +7,10 @@ pub enum StringThings {
 }
 
 impl RarityPoints for StringThings {
+    fn category_name(&self) -> &'static str {
+        "String"
+    }
+
     fn rarity_points(&self) -> u32 {
         match self {
             S::Palindrome => 200,

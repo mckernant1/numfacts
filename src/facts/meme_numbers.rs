@@ -16,6 +16,10 @@ pub enum MemeNumbers {
 }
 
 impl RarityPoints for MemeNumbers {
+    fn category_name(&self) -> &'static str {
+        "Memes"
+    }
+
     fn rarity_points(&self) -> u32 {
         match self {
             M::MeaningOfLife => 42,

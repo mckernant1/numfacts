@@ -14,6 +14,10 @@ pub enum MathProperties {
 }
 
 impl RarityPoints for MathProperties {
+    fn category_name(&self) -> &'static str {
+        "Math"
+    }
+
     fn rarity_points(&self) -> u32 {
         match self {
             M::NthPower { n, .. } => n * 100,

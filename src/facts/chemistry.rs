@@ -1,7 +1,7 @@
 use crate::facts::RarityPoints;
+use crate::facts::chemistry::ChemistryProperties as C;
 use periodic_table_on_an_enum::Element;
 use std::collections::BTreeSet;
-use crate::facts::chemistry::ChemistryProperties as C;
 
 #[derive(Debug, Clone, Eq, PartialEq, Hash, Ord, PartialOrd)]
 pub enum ChemistryProperties {
@@ -10,11 +10,13 @@ pub enum ChemistryProperties {
 }
 
 impl RarityPoints for ChemistryProperties {
+    fn category_name(&self) -> &'static str {
+        "Chemistry"
+    }
+
     fn rarity_points(&self) -> u32 {
         match self {
-            C::EqualsElement { element } => {
-                100 * element.get_atomic_number() as u32
-            }
+            C::EqualsElement { element } => 100 * element.get_atomic_number() as u32,
 
             C::ContainsElement { element } => element.get_atomic_number() as u32,
         }

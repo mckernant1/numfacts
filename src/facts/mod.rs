@@ -4,13 +4,14 @@ use crate::facts::meme_numbers::MemeNumbers;
 use crate::facts::poker_hands::PokerHand;
 use crate::facts::string_things::StringThings;
 
-pub mod chemistry;
-pub mod math_properties;
-pub mod poker_hands;
-pub mod meme_numbers;
-pub mod string_things;
+mod chemistry;
+mod math_properties;
+mod poker_hands;
+mod meme_numbers;
+mod string_things;
 
-trait RarityPoints: Sized {
+pub trait RarityPoints: Sized {
+    fn category_name(&self) -> &'static str;
     fn rarity_points(&self) -> u32;
     fn flavor_text(&self, num: u32) -> String;
 
@@ -30,6 +31,16 @@ pub enum NumberFact {
 }
 
 impl RarityPoints for NumberFact {
+    fn category_name(&self) -> &'static str {
+        match self {
+            NumberFact::Chemistry(c) => c.category_name(),
+            NumberFact::PokerHand(p) => p.category_name(),
+            NumberFact::MathProperties(m) => m.category_name(),
+            NumberFact::MemeNumbers(m) => m.category_name(),
+            NumberFact::StringThings(s) => s.category_name(),
+        }
+    }
+
     fn rarity_points(&self) -> u32 {
         match self {
             NumberFact::Chemistry(c) => c.rarity_points(),
@@ -61,11 +72,6 @@ impl RarityPoints for NumberFact {
     }
 }
 
-pub fn get_all_flavor_texts(num: u32) -> (Vec<String>, u32) {
-    let facts = NumberFact::produce_rarities(num);
-
-    let sum = facts.iter().map(|f| f.rarity_points()).sum();
-    let flavors = facts.into_iter().map(|f| f.get_full_text(num)).collect();
-
-    (flavors, sum)
+pub fn get_all_num_facts(num: u32) -> Vec<NumberFact> {
+    NumberFact::produce_rarities(num)
 }

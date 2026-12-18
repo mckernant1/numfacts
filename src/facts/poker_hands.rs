@@ -14,6 +14,10 @@ pub enum PokerHand {
 }
 
 impl RarityPoints for PokerHand {
+    fn category_name(&self) -> &'static str {
+        "Poker"
+    }
+
     fn rarity_points(&self) -> u32 {
         match self {
             P::Pair { .. } => 10,
