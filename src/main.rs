@@ -1,3 +1,5 @@
+mod cli;
+
 use clap::Parser;
 use color_eyre::eyre::Result;
 use indicatif::{ProgressBar, ProgressStyle};
@@ -7,22 +9,7 @@ use owo_colors::OwoColorize;
 use std::collections::HashSet;
 use std::thread;
 use std::time::Duration;
-
-#[derive(Parser)]
-#[command(version, about, long_about = None)]
-pub struct Cli {
-    /// Supply your own number to check
-    #[arg(short, long)]
-    number: Option<u32>,
-
-    /// Category's to include. Defaults to all categories
-    #[arg(short, long)]
-    category: Vec<String>,
-
-    /// The maximum value for the number generated
-    #[arg(short, long, default_value_t = 10_000_000u32)]
-    max: u32,
-}
+use cli::Cli;
 
 fn main() -> Result<()> {
     color_eyre::install()?;
