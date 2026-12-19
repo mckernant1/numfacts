@@ -1,6 +1,7 @@
 mod cli;
 
 use clap::Parser;
+use cli::Cli;
 use color_eyre::eyre::Result;
 use indicatif::{ProgressBar, ProgressStyle};
 use numfacts::facts::{NumberFact, RarityPoints};
@@ -9,7 +10,6 @@ use owo_colors::OwoColorize;
 use std::collections::HashSet;
 use std::thread;
 use std::time::Duration;
-use cli::Cli;
 
 fn main() -> Result<()> {
     color_eyre::install()?;

@@ -31,7 +31,7 @@ impl RarityPoints for MemeNumbers {
             M::HellNumber => 50,
             M::Jackpot => 50,
             M::ExactHellNumber => 200,
-            M::ExactJackpot => 200
+            M::ExactJackpot => 200,
         }
     }
 
@@ -46,7 +46,7 @@ impl RarityPoints for MemeNumbers {
             M::HellNumber => "Contains 666!".to_string(),
             M::Jackpot => "Contains 777!".to_string(),
             M::ExactHellNumber => "Exactly 666!".to_string(),
-            M::ExactJackpot => "Exactly 777!".to_string()
+            M::ExactJackpot => "Exactly 777!".to_string(),
         }
     }
 

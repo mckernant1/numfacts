@@ -1,10 +1,9 @@
-use comfy_table::{Attribute, Cell, Color, ContentArrangement, Table};
-use comfy_table::presets::UTF8_FULL_CONDENSED;
 use crate::facts::{NumberFact, RarityPoints};
+use comfy_table::presets::UTF8_FULL_CONDENSED;
+use comfy_table::{Attribute, Cell, Color, ContentArrangement, Table};
 
 pub mod facts;
 mod util;
-
 
 fn rarity_color(points: u32) -> Color {
     match points {
@@ -14,7 +13,6 @@ fn rarity_color(points: u32) -> Color {
         _ => Color::Grey,            // Common
     }
 }
-
 
 pub fn get_table(num: u32, mut facts: Vec<NumberFact>) -> Table {
     facts.sort_by_key(|f| f.rarity_points());
@@ -40,4 +38,3 @@ pub fn get_table(num: u32, mut facts: Vec<NumberFact>) -> Table {
     }
     table
 }
-

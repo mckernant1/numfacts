@@ -17,7 +17,6 @@ impl RarityPoints for ChemistryProperties {
     fn rarity_points(&self) -> u32 {
         match self {
             C::EqualsElement { element } => 10 * element.get_atomic_number() as u32,
-
             C::ContainsElement { element } => element.get_atomic_number() as u32,
         }
     }

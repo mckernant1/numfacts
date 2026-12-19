@@ -1,5 +1,5 @@
-use crate::facts::math_properties::MathProperties as M;
 use crate::facts::RarityPoints;
+use crate::facts::math_properties::MathProperties as M;
 use itertools::Itertools;
 use std::collections::BTreeSet;
 

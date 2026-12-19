@@ -6,8 +6,8 @@ use crate::facts::string_things::StringThings;
 
 mod chemistry;
 mod math_properties;
-mod poker_hands;
 mod meme_numbers;
+mod poker_hands;
 mod string_things;
 
 pub trait RarityPoints: Sized {
@@ -57,17 +57,37 @@ impl RarityPoints for NumberFact {
             Self::PokerHand(p) => p.flavor_text(num),
             Self::MathProperties(m) => m.flavor_text(num),
             Self::MemeNumbers(m) => m.flavor_text(num),
-            Self::StringThings(s) => s.flavor_text(num)
+            Self::StringThings(s) => s.flavor_text(num),
         }
     }
 
     fn produce_rarities(num: u32) -> Vec<Self> {
         let mut facts = vec![];
-        facts.extend(ChemistryProperties::produce_rarities(num).into_iter().map(Self::Chemistry));
-        facts.extend(PokerHand::produce_rarities(num).into_iter().map(Self::PokerHand));
-        facts.extend(MathProperties::produce_rarities(num).into_iter().map(Self::MathProperties));
-        facts.extend(MemeNumbers::produce_rarities(num).into_iter().map(Self::MemeNumbers));
-        facts.extend(StringThings::produce_rarities(num).into_iter().map(Self::StringThings));
+        facts.extend(
+            ChemistryProperties::produce_rarities(num)
+                .into_iter()
+                .map(Self::Chemistry),
+        );
+        facts.extend(
+            PokerHand::produce_rarities(num)
+                .into_iter()
+                .map(Self::PokerHand),
+        );
+        facts.extend(
+            MathProperties::produce_rarities(num)
+                .into_iter()
+                .map(Self::MathProperties),
+        );
+        facts.extend(
+            MemeNumbers::produce_rarities(num)
+                .into_iter()
+                .map(Self::MemeNumbers),
+        );
+        facts.extend(
+            StringThings::produce_rarities(num)
+                .into_iter()
+                .map(Self::StringThings),
+        );
         facts
     }
 }

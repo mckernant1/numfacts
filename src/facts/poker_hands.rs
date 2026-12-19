@@ -223,7 +223,7 @@ mod tests {
             112345,
             vec![
                 P::Pair { val: 1 },
-                P::  Straight {
+                P::Straight {
                     v: vec![1, 2, 3, 4, 5],
                 },
             ],
@@ -233,8 +233,8 @@ mod tests {
         assert_hands(
             1123452,
             vec![
-                P:: TwoPair(UnorderedPair::new(1, 2)),
-                P::  Straight {
+                P::TwoPair(UnorderedPair::new(1, 2)),
+                P::Straight {
                     v: vec![1, 2, 3, 4, 5],
                 },
             ],
