@@ -66,7 +66,7 @@ fn get_all_poker_hands(num: u32) -> Vec<PokerHand> {
             .entry(digit)
             .and_modify(|e| *e += 1)
             .or_insert(1);
-        
+
         if digit != 0
             && straight_builder.front() == Some(&(digit - 1))
             && ((straight_builder.len() >= 2 && !descending) || straight_builder.len() < 2)
