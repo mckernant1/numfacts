@@ -34,3 +34,26 @@ impl RarityPoints for StringThings {
         rarities
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_palindrome_detection() {
+        assert_eq!(StringThings::produce_rarities(0), vec![S::Palindrome]);
+        assert_eq!(StringThings::produce_rarities(7), vec![S::Palindrome]);
+        assert_eq!(StringThings::produce_rarities(1221), vec![S::Palindrome]);
+        assert!(StringThings::produce_rarities(1234).is_empty());
+    }
+
+    #[test]
+    fn test_palindrome_metadata_and_text() {
+        let fact = S::Palindrome;
+
+        assert_eq!(fact.category_name(), "String");
+        assert_eq!(fact.rarity_points(), 200);
+        assert_eq!(fact.flavor_text(1221), "Palindrome!");
+        assert_eq!(fact.get_full_text(1221), "200 - Palindrome!");
+    }
+}

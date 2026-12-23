@@ -66,3 +66,48 @@ impl RarityPoints for MemeNumbers {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_exact_and_contained_number_facts() {
+        assert_eq!(
+            MemeNumbers::produce_rarities(42),
+            vec![M::ExactMeaningOfLife]
+        );
+        assert_eq!(MemeNumbers::produce_rarities(69), vec![M::ExactSexNumber]);
+        assert_eq!(MemeNumbers::produce_rarities(67), vec![M::ExactSixSeven]);
+        assert_eq!(MemeNumbers::produce_rarities(666), vec![M::ExactHellNumber]);
+        assert_eq!(MemeNumbers::produce_rarities(777), vec![M::ExactJackpot]);
+        assert_eq!(MemeNumbers::produce_rarities(142), vec![M::MeaningOfLife]);
+        assert_eq!(MemeNumbers::produce_rarities(169), vec![M::SexNumber]);
+        assert_eq!(MemeNumbers::produce_rarities(167), vec![M::SixSeven]);
+        assert_eq!(MemeNumbers::produce_rarities(1666), vec![M::HellNumber]);
+        assert_eq!(MemeNumbers::produce_rarities(1777), vec![M::Jackpot]);
+        assert!(MemeNumbers::produce_rarities(12345).is_empty());
+    }
+
+    #[test]
+    fn test_rarity_points_and_flavor_text() {
+        let cases = [
+            (M::MeaningOfLife, 42, "Contains 42!"),
+            (M::SexNumber, 69, "Contains 69!"),
+            (M::SixSeven, 67, "Contains 67!"),
+            (M::HellNumber, 50, "Contains 666!"),
+            (M::Jackpot, 50, "Contains 777!"),
+            (M::ExactMeaningOfLife, 420, "Exactly 42!"),
+            (M::ExactSexNumber, 690, "Exactly 69!"),
+            (M::ExactSixSeven, 670, "Exactly 67!"),
+            (M::ExactHellNumber, 200, "Exactly 666!"),
+            (M::ExactJackpot, 200, "Exactly 777!"),
+        ];
+
+        for (fact, points, text) in cases {
+            assert_eq!(fact.category_name(), "Memes");
+            assert_eq!(fact.rarity_points(), points);
+            assert_eq!(fact.flavor_text(123), text);
+        }
+    }
+}

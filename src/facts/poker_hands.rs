@@ -259,4 +259,36 @@ mod tests {
         // FourOfAKind (3333) + Pair (88) — or FullHouse if 3333 + 88 also triggers FullHouse
         assert_hands(333388, vec![P::Pair { val: 8 }, P::FourOfAKind { val: 3 }]);
     }
+
+    #[test]
+    fn test_rarity_points_and_flavor_text() {
+        let cases = [
+            (P::Pair { val: 4 }, 10, "Pair of 4s!"),
+            (
+                P::TwoPair(UnorderedPair::new(2, 7)),
+                25,
+                "Two pair of 2s and 7s!",
+            ),
+            (P::ThreeOfAKind { val: 3 }, 50, "Three of a kind 3!"),
+            (
+                P::Straight {
+                    v: vec![1, 2, 3, 4, 5],
+                },
+                100,
+                "Straight of 12345!",
+            ),
+            (
+                P::FullHouse { two: 2, three: 3 },
+                250,
+                "Full house of 2 and 3!",
+            ),
+            (P::FourOfAKind { val: 9 }, 500, "Four of a kind 9!"),
+        ];
+
+        for (hand, points, text) in cases {
+            assert_eq!(hand.category_name(), "Poker");
+            assert_eq!(hand.rarity_points(), points);
+            assert_eq!(hand.flavor_text(12345), text);
+        }
+    }
 }

@@ -134,4 +134,53 @@ mod tests {
             assert_substrs("1002", &["0", "1", "2", "00", "02", "10", "002", "100"]);
         }
     }
+
+    #[test]
+    fn test_produce_rarities_finds_contained_and_exact_elements() {
+        let helium = Element::from_atomic_number(2).unwrap();
+        let carbon = Element::from_atomic_number(6).unwrap();
+        let iron = Element::from_atomic_number(26).unwrap();
+
+        assert_eq!(
+            ChemistryProperties::produce_rarities(26),
+            vec![
+                C::ContainsElement { element: helium },
+                C::ContainsElement { element: carbon },
+                C::EqualsElement { element: iron },
+            ]
+        );
+        assert!(ChemistryProperties::produce_rarities(0).is_empty());
+    }
+
+    #[test]
+    fn test_rarity_points_and_text() {
+        let hydrogen = C::ContainsElement {
+            element: Element::from_atomic_number(1).unwrap(),
+        };
+        let iron = C::EqualsElement {
+            element: Element::from_atomic_number(26).unwrap(),
+        };
+
+        assert_eq!(hydrogen.category_name(), "Chemistry");
+        assert_eq!(hydrogen.rarity_points(), 1);
+        assert_eq!(
+            hydrogen.flavor_text(26),
+            format!(
+                "Number Contains Element: 1 {}",
+                Element::from_atomic_number(1).unwrap().get_name()
+            )
+        );
+        assert_eq!(iron.rarity_points(), 260);
+        assert_eq!(
+            iron.flavor_text(26),
+            format!(
+                "Number Equals Element: {} 26",
+                Element::from_atomic_number(26).unwrap().get_name()
+            )
+        );
+        assert_eq!(
+            iron.get_full_text(26),
+            format!("260 - {}", iron.flavor_text(26))
+        );
+    }
 }

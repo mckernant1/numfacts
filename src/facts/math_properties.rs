@@ -77,6 +77,10 @@ impl RarityPoints for MathProperties {
 }
 
 fn is_fibonacci(num: u32) -> bool {
+    if num == 0 {
+        return true;
+    }
+
     let num = num as u128;
     let sq_check_1 = 5 * num.pow(2) + 4;
     let sq_check_2 = 5 * num.pow(2) - 4;
@@ -284,6 +288,113 @@ mod tests {
         fn test_zero_and_one() {
             assert_nth_powers(0, vec![]);
             assert_nth_powers(1, vec![]);
+        }
+    }
+
+    #[test]
+    fn test_prime_detection() {
+        for num in [0, 1, 4, 9, 25, u32::MAX] {
+            assert!(!is_prime(num), "{num} should not be prime");
+        }
+        for num in [2, 3, 5, 97] {
+            assert!(is_prime(num), "{num} should be prime");
+        }
+    }
+
+    #[test]
+    fn test_pronic_detection() {
+        assert_eq!(get_pronic_number(0), Some(M::PronicNumber { a: 0, b: 1 }));
+        assert_eq!(get_pronic_number(2), Some(M::PronicNumber { a: 1, b: 2 }));
+        assert_eq!(get_pronic_number(12), Some(M::PronicNumber { a: 3, b: 4 }));
+        assert_eq!(get_pronic_number(14), None);
+        assert_eq!(get_pronic_number(u32::MAX), None);
+    }
+
+    #[test]
+    fn test_armstrong_detection() {
+        assert_eq!(
+            get_armstrong_number(0),
+            Some(M::ArmstrongNumber {
+                digits: vec![0],
+                len: 1,
+            })
+        );
+        assert_eq!(
+            get_armstrong_number(153),
+            Some(M::ArmstrongNumber {
+                digits: vec![1, 5, 3],
+                len: 3,
+            })
+        );
+        assert_eq!(
+            get_armstrong_number(9474),
+            Some(M::ArmstrongNumber {
+                digits: vec![9, 4, 7, 4],
+                len: 4,
+            })
+        );
+        assert_eq!(get_armstrong_number(154), None);
+    }
+
+    #[test]
+    fn test_fibonacci_detection() {
+        for num in [0, 1, 2, 3, 5, 13, 144] {
+            assert!(is_fibonacci(num), "{num} should be Fibonacci");
+        }
+        for num in [4, 6, 14, 145] {
+            assert!(!is_fibonacci(num), "{num} should not be Fibonacci");
+        }
+    }
+
+    #[test]
+    fn test_produce_rarities_combines_math_properties() {
+        assert_eq!(
+            MathProperties::produce_rarities(153),
+            vec![
+                M::HarshadNumber { sum: 9 },
+                M::ArmstrongNumber {
+                    digits: vec![1, 5, 3],
+                    len: 3,
+                },
+            ]
+        );
+        assert!(MathProperties::produce_rarities(1).contains(&M::Fibonacci));
+        assert!(MathProperties::produce_rarities(7).contains(&M::Prime));
+    }
+
+    #[test]
+    fn test_rarity_points_and_flavor_text() {
+        let cases = [
+            (M::NthPower { base: 2, n: 3 }, 300, 8, "Power: 2^3 = 8"),
+            (
+                M::HarshadNumber { sum: 3 },
+                100,
+                12,
+                "Harshad Number: 12 / 3 = 4",
+            ),
+            (
+                M::PronicNumber { a: 3, b: 4 },
+                43,
+                12,
+                "Pronic Number: 3 x 4 = 12",
+            ),
+            (M::Prime, 500, 7, "Prime Number: 7"),
+            (
+                M::ArmstrongNumber {
+                    digits: vec![1, 5, 3],
+                    len: 3,
+                },
+                500,
+                153,
+                "Armstrong Number: 1^3 + 5^3 + 3^3 = 153",
+            ),
+            (M::Fibonacci, 200, 13, "Fibonacci!"),
+        ];
+
+        for (fact, points, num, text) in cases {
+            assert_eq!(fact.category_name(), "Math");
+            assert_eq!(fact.rarity_points(), points);
+            assert_eq!(fact.flavor_text(num), text);
         }
     }
 }
