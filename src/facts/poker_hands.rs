@@ -59,19 +59,23 @@ fn get_all_poker_hands(num: u32) -> Vec<PokerHand> {
     let mut hands: BTreeSet<PokerHand> = BTreeSet::new();
 
     let mut straight_builder: VecDeque<u32> = VecDeque::new();
+    let mut descending = true;
 
     for &digit in digit_list.iter() {
         digit_count_map
             .entry(digit)
             .and_modify(|e| *e += 1)
             .or_insert(1);
-
-        let mut descending = true;
-
-        if digit != 0 && straight_builder.front() == Some(&(digit - 1)) {
+        
+        if digit != 0
+            && straight_builder.front() == Some(&(digit - 1))
+            && ((straight_builder.len() >= 2 && !descending) || straight_builder.len() < 2)
+        {
             descending = false;
             straight_builder.push_front(digit);
-        } else if straight_builder.back() == Some(&(digit + 1)) {
+        } else if straight_builder.back() == Some(&(digit + 1))
+            && ((straight_builder.len() >= 2 && descending) || straight_builder.len() < 2)
+        {
             descending = true;
             straight_builder.push_back(digit);
         } else {
@@ -200,6 +204,7 @@ mod tests {
                 v: vec![4, 3, 2, 1, 0],
             }],
         );
+        assert_hands(8543261, vec![]);
     }
 
     #[test]
