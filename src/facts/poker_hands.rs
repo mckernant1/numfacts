@@ -1,3 +1,4 @@
+use crate::cli::Category;
 use crate::facts::RarityPoints;
 use crate::facts::poker_hands::PokerHand as P;
 use crate::util::UnorderedPair;
@@ -14,8 +15,8 @@ pub enum PokerHand {
 }
 
 impl RarityPoints for PokerHand {
-    fn category_name(&self) -> &'static str {
-        "Poker"
+    fn get_category() -> Category {
+        Category::Poker
     }
 
     fn rarity_points(&self) -> u32 {
@@ -286,7 +287,6 @@ mod tests {
         ];
 
         for (hand, points, text) in cases {
-            assert_eq!(hand.category_name(), "Poker");
             assert_eq!(hand.rarity_points(), points);
             assert_eq!(hand.flavor_text(12345), text);
         }

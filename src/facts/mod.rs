@@ -1,17 +1,18 @@
+use crate::cli::Category;
 use crate::facts::chemistry::ChemistryProperties;
 use crate::facts::math_properties::MathProperties;
 use crate::facts::meme_numbers::MemeNumbers;
 use crate::facts::poker_hands::PokerHand;
 use crate::facts::string_things::StringThings;
 
-mod chemistry;
-mod math_properties;
-mod meme_numbers;
-mod poker_hands;
-mod string_things;
+pub mod chemistry;
+pub mod math_properties;
+pub mod meme_numbers;
+pub mod poker_hands;
+pub mod string_things;
 
 pub trait RarityPoints: Sized {
-    fn category_name(&self) -> &'static str;
+    fn get_category() -> Category;
     fn rarity_points(&self) -> u32;
     fn flavor_text(&self, num: u32) -> String;
 
@@ -30,18 +31,18 @@ pub enum NumberFact {
     StringThings(StringThings),
 }
 
-impl RarityPoints for NumberFact {
-    fn category_name(&self) -> &'static str {
+impl NumberFact {
+    pub fn get_category(&self) -> Category {
         match self {
-            NumberFact::Chemistry(c) => c.category_name(),
-            NumberFact::PokerHand(p) => p.category_name(),
-            NumberFact::MathProperties(m) => m.category_name(),
-            NumberFact::MemeNumbers(m) => m.category_name(),
-            NumberFact::StringThings(s) => s.category_name(),
+            NumberFact::Chemistry(_) => ChemistryProperties::get_category(),
+            NumberFact::PokerHand(_) => PokerHand::get_category(),
+            NumberFact::MathProperties(_) => MathProperties::get_category(),
+            NumberFact::MemeNumbers(_) => MemeNumbers::get_category(),
+            NumberFact::StringThings(_) => StringThings::get_category(),
         }
     }
 
-    fn rarity_points(&self) -> u32 {
+    pub fn rarity_points(&self) -> u32 {
         match self {
             NumberFact::Chemistry(c) => c.rarity_points(),
             NumberFact::PokerHand(p) => p.rarity_points(),
@@ -51,7 +52,7 @@ impl RarityPoints for NumberFact {
         }
     }
 
-    fn flavor_text(&self, num: u32) -> String {
+    pub fn flavor_text(&self, num: u32) -> String {
         match self {
             Self::Chemistry(c) => c.flavor_text(num),
             Self::PokerHand(p) => p.flavor_text(num),
@@ -61,7 +62,7 @@ impl RarityPoints for NumberFact {
         }
     }
 
-    fn produce_rarities(num: u32) -> Vec<Self> {
+    pub fn produce_rarities(num: u32) -> Vec<Self> {
         let mut facts = vec![];
         facts.extend(
             ChemistryProperties::produce_rarities(num)

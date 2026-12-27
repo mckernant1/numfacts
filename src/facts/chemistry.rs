@@ -1,3 +1,4 @@
+use crate::cli::Category;
 use crate::facts::RarityPoints;
 use crate::facts::chemistry::ChemistryProperties as C;
 use periodic_table_on_an_enum::Element;
@@ -10,8 +11,8 @@ pub enum ChemistryProperties {
 }
 
 impl RarityPoints for ChemistryProperties {
-    fn category_name(&self) -> &'static str {
-        "Chemistry"
+    fn get_category() -> Category {
+        Category::Chemistry
     }
 
     fn rarity_points(&self) -> u32 {
@@ -161,7 +162,6 @@ mod tests {
             element: Element::from_atomic_number(26).unwrap(),
         };
 
-        assert_eq!(hydrogen.category_name(), "Chemistry");
         assert_eq!(hydrogen.rarity_points(), 1);
         assert_eq!(
             hydrogen.flavor_text(26),

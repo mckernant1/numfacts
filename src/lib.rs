@@ -1,7 +1,8 @@
-use crate::facts::{NumberFact, RarityPoints};
+use crate::facts::NumberFact;
 use comfy_table::presets::UTF8_FULL_CONDENSED;
 use comfy_table::{Attribute, Cell, Color, ContentArrangement, Table};
 
+pub mod cli;
 pub mod facts;
 mod util;
 
@@ -28,8 +29,9 @@ pub fn get_table(num: u32, mut facts: Vec<NumberFact>) -> Table {
 
     for fact in &facts {
         let pts = fact.rarity_points();
+        let category: &'static str = fact.get_category().into();
         table.add_row(vec![
-            Cell::new(fact.category_name()),
+            Cell::new(category),
             Cell::new(fact.flavor_text(num)),
             Cell::new(format!("+{pts} pts"))
                 .fg(rarity_color(pts))

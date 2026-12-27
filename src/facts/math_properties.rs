@@ -1,3 +1,4 @@
+use crate::cli::Category;
 use crate::facts::RarityPoints;
 use crate::facts::math_properties::MathProperties as M;
 use itertools::Itertools;
@@ -14,8 +15,8 @@ pub enum MathProperties {
 }
 
 impl RarityPoints for MathProperties {
-    fn category_name(&self) -> &'static str {
-        "Math"
+    fn get_category() -> Category {
+        Category::Math
     }
 
     fn rarity_points(&self) -> u32 {
@@ -392,7 +393,6 @@ mod tests {
         ];
 
         for (fact, points, num, text) in cases {
-            assert_eq!(fact.category_name(), "Math");
             assert_eq!(fact.rarity_points(), points);
             assert_eq!(fact.flavor_text(num), text);
         }

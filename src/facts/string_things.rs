@@ -1,3 +1,4 @@
+use crate::cli::Category;
 use crate::facts::RarityPoints;
 use crate::facts::string_things::StringThings as S;
 
@@ -7,8 +8,8 @@ pub enum StringThings {
 }
 
 impl RarityPoints for StringThings {
-    fn category_name(&self) -> &'static str {
-        "String"
+    fn get_category() -> Category {
+        Category::Strings
     }
 
     fn rarity_points(&self) -> u32 {
@@ -50,8 +51,6 @@ mod tests {
     #[test]
     fn test_palindrome_metadata_and_text() {
         let fact = S::Palindrome;
-
-        assert_eq!(fact.category_name(), "String");
         assert_eq!(fact.rarity_points(), 200);
         assert_eq!(fact.flavor_text(1221), "Palindrome!");
         assert_eq!(fact.get_full_text(1221), "200 - Palindrome!");

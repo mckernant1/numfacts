@@ -1,13 +1,10 @@
-mod cli;
-
 use clap::Parser;
-use cli::Cli;
 use color_eyre::eyre::Result;
 use indicatif::{ProgressBar, ProgressStyle};
-use numfacts::facts::{NumberFact, RarityPoints};
+use numfacts::cli::Cli;
+use numfacts::facts::NumberFact;
 use numfacts::get_table;
 use owo_colors::OwoColorize;
-use std::collections::HashSet;
 use std::thread;
 use std::time::Duration;
 
@@ -18,19 +15,14 @@ fn main() -> Result<()> {
     let num = cli.number.unwrap_or(rand::random_range(0..=cli.max));
     let facts = NumberFact::produce_rarities(num);
 
-    let categories_to_apply = if cli.category.is_empty() {
+    let facts: Vec<NumberFact> = if cli.category.is_empty() {
         facts
-            .iter()
-            .map(|it| it.category_name().to_lowercase())
-            .collect::<HashSet<String>>()
     } else {
-        HashSet::from_iter(cli.category)
+        facts
+            .into_iter()
+            .filter(|it| cli.category.contains(&it.get_category()))
+            .collect()
     };
-
-    let facts: Vec<NumberFact> = facts
-        .into_iter()
-        .filter(|it| categories_to_apply.contains(&it.category_name().to_lowercase()))
-        .collect();
 
     let total_points: u32 = facts.iter().map(|f| f.rarity_points()).sum();
     let table = get_table(num, facts);

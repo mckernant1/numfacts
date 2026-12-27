@@ -1,3 +1,4 @@
+use crate::cli::Category;
 use crate::facts::RarityPoints;
 use crate::facts::meme_numbers::MemeNumbers as M;
 
@@ -16,8 +17,8 @@ pub enum MemeNumbers {
 }
 
 impl RarityPoints for MemeNumbers {
-    fn category_name(&self) -> &'static str {
-        "Memes"
+    fn get_category() -> Category {
+        Category::Memes
     }
 
     fn rarity_points(&self) -> u32 {
@@ -105,7 +106,6 @@ mod tests {
         ];
 
         for (fact, points, text) in cases {
-            assert_eq!(fact.category_name(), "Memes");
             assert_eq!(fact.rarity_points(), points);
             assert_eq!(fact.flavor_text(123), text);
         }
